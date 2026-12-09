@@ -158,6 +158,8 @@ scripts/seed.mjs       demo data (fictional people)
 
 Requirements: Node.js 20+, and the Expo Go app or an Android emulator.
 
+> **Step-by-step checklist (Firebase, APK, video, release):** [docs/FINISHING-STEPS.md](docs/FINISHING-STEPS.md)
+
 ```bash
 npm install
 ```
@@ -200,10 +202,14 @@ npm run test:rules       # 16 Firestore security-rules tests on the emulator (ne
 
 ### Build the APK
 
+Locally with Gradle (JDK 17 + Android SDK):
+
 ```bash
-npx eas-cli login
-npx eas-cli build --platform android --profile preview   # produces an installable .apk
+npx expo prebuild --platform android --clean
+cd android && ./gradlew assembleRelease      # → android/app/build/outputs/apk/release/app-release.apk
 ```
+
+Or in the cloud with EAS: `npx eas-cli login && npm run build:apk`.
 
 ---
 
