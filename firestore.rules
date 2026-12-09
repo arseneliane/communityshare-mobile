@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// CommunityShare security rules.
+// The API key in the app is public by design; these rules are what protect the data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function onlyChanges(keys) {
+      return incoming().diff(existing()).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------------------------------------------------------------- users
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid)
+        && incoming().name is string && incoming().name.size() >= 2 && incoming().name.size() <= 60
+        && incoming().phone is string && incoming().phone.size() <= 20;
+      allow delete: if isMe(uid);
+    }
+
+    // ------------------------------------------------------------- listings
+    function validListing(d) {
+      return d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+        && d.titleLower == d.title.lower()
+        && d.description is string && d.description.size() <= 2000
+        && d.category in ['Tools','Electronics','Books','Sports','Kitchen','Furniture','Clothing','Tutoring','Repairs','Transport','Other']
+        && d.mode in ['lend','rent','give','service']
+        && d.price is number && d.price >= 0
+        && d.photos is list && d.photos.size() <= 3
+        && d.status in ['available','reserved'];
+    }
+
+    match /listings/{listingId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'available'
+        && validListing(incoming());
+      // Only the owner may edit, and ownership can never be transferred.
+      allow update: if isMe(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && validListing(incoming());
+      allow delete: if isMe(existing().ownerId);
+    }
+
+    // ------------------------------------------------------------- requests
+    match /requests/{requestId} {
+      function isParticipant() { return signedIn() && request.auth.uid in existing().participants; }
+      function transition(from, to) { return existing().status == from && incoming().status == to; }
+
+      allow read: if isParticipant();
+
+      allow create: if signedIn()
+        && incoming().requesterId == request.auth.uid
+        && incoming().ownerId != request.auth.uid
+        && incoming().participants == [incoming().ownerId, incoming().requesterId]
+        && incoming().status == 'pending'
+        && incoming().reviewedBy == []
+        && incoming().message is string && incoming().message.size() <= 500
+        // the owner named in the request must really own the listing
+        && get(/databases/$(database)/documents/listings/$(incoming().listingId)).data.ownerId == incoming().ownerId;
+
+      allow update: if isParticipant() && (
+        // owner accepts / declines a pending request, then marks it completed
+        (isMe(existing().ownerId) && onlyChanges(['status','updatedAt'])
+          && (transition('pending','accepted') || transition('pending','declined') || transition('accepted','completed')))
+        // requester can cancel while pending
+        || (isMe(existing().requesterId) && onlyChanges(['status','updatedAt']) && transition('pending','cancelled'))
+        // after completion each participant can mark that they left a review
+        || (existing().status == 'completed' && onlyChanges(['reviewedBy'])
+          && incoming().reviewedBy.toSet() == existing().reviewedBy.toSet().union([request.auth.uid].toSet()))
+      );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------- reviews
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && reviewId == incoming().requestId + '_' + request.auth.uid   // one review per person per exchange
+        && incoming().fromId == request.auth.uid
+        && incoming().rating is int && incoming().rating >= 1 && incoming().rating <= 5
+        && incoming().comment is string && incoming().comment.size() <= 400
+        && reviewOk(get(/databases/$(database)/documents/requests/$(incoming().requestId)).data);
+      allow update, delete: if false;
+
+      function reviewOk(req) {
+        return req.status == 'completed'
+          && request.auth.uid in req.participants
+          && incoming().toId in req.participants
+          && incoming().toId != request.auth.uid;
+      }
+    }
+  }
+}
