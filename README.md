@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/arseneliane/communityshare-mobile/actions/workflows/ci.yml"><img src="https://github.com/arseneliane/communityshare-mobile/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@ Most households own things they use a few times a year: a drill, a tent, a proje
 
 ## Download the APK
 
-The Android APK is attached to the [latest GitHub release](../../releases/latest). On your phone, open it and allow "Install unknown apps" when Android asks.
+The Android APK is attached to the [latest GitHub release](https://github.com/arseneliane/communityshare-mobile/releases/latest). On your phone, open it and allow "Install unknown apps" when Android asks.
 
 Demo accounts (fictional people), password `demo1234`:
 `maya@demo.communityshare.app` · `karim@demo.communityshare.app` · `rita@demo.communityshare.app`
