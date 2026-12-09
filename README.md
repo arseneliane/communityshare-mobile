@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+</p>
+
+<p align="center">
   <a href="#download-the-apk">APK</a> ·
   <a href="#demo-video">Demo video</a> ·
   <a href="#how-the-app-maps-to-the-course">Course topics</a> ·
