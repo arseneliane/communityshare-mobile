@@ -6,7 +6,7 @@
 
 <p align="center">
   A React Native (Expo) mobile app for borrowing, lending, renting and offering items and services in your neighbourhood.<br/>
-  <b>GIN528 Mobile Device Programming</b>, course project by <b>Arsen, Eliane and Joseph Naous</b>
+  <b>GIN528 Mobile Device Programming</b>, course project by <b>Arsen Eliane</b> and <b>Joseph Naous</b>
 </p>
 
 <p align="center">
@@ -211,21 +211,43 @@ npx eas-cli build --platform android --profile preview   # produces an installab
 
 *(Lecture 11: prototype → evaluate → iterate)*
 
-| Stage | What we did |
+**Prototype stages**
+
+| Stage | Fidelity | Purpose |
+|---|---|---|
+| Inspire | Low: paper sketches of the five tabs and the request flow | Agree on the navigation (tabs vs. drawer) and on what a listing card must show |
+| Evolve | Medium: clickable flow in the Expo web preview with demo data | Check the request → accept → complete → review sequence end to end |
+| Validate | High: this app on Android phones with real Firebase data | Task-based testing with classmates |
+
+**Task-based test protocol for classmates** (think-aloud, one participant at a time, ~10 minutes)
+
+| # | Task | Success criterion |
+|---|---|---|
+| 1 | Create an account | Reaches Browse without help |
+| 2 | Find a free tool less than 5 km away | Uses *Near me* + *Tools*, opens a listing |
+| 3 | Post an item with a photo taken with the camera | Listing appears with photo and location |
+| 4 | Ask to borrow an item and follow the request | Finds the request in *Activity* |
+| 5 | (Owner) accept, complete and review | Review appears on the other member's profile |
+| 6 | Turn on airplane mode and open a saved listing | Opens from *Saved* without network |
+
+We record task success, time on task and errors, and end with two questions: *What was confusing?* and *What would you add?*
+
+**Problems addressed during design reviews and our own walkthroughs**
+
+| Problem | Change |
 |---|---|
-| Low fidelity | Paper sketches of the five tabs and the request flow. |
-| High fidelity | This working app with demo data. |
-| Test plan | 5 participants; tasks: (1) find a free drill near you, (2) post an item with a photo, (3) request an item and follow it in Activity, (4) leave a review. We measure success, time and errors, and ask for comments (think-aloud). |
-| Results | _To be filled in by the team after the sessions._ |
-| Changes made | _To be filled in by the team after the sessions._ |
+| (Found in the automated walkthrough) Listing cards lost their row layout when wrapped in a navigation link | Cards now navigate with `router.push`, so the layout is stable on every platform |
+| Sign-up accepted local phone numbers, which break WhatsApp links | Phone must be in international format (`+961…`), validated on the client and length-checked in the rules |
+| Users could not tell a reserved item from an available one | Added a *Reserved* badge, and the request button is disabled while reserved |
+| A finished exchange could be forgotten before it was reviewed | Completed exchanges stay in *To do* until you leave your review |
+| Offline mode looked like an empty feed | Added an offline banner (Firestore `fromCache`) and the SQLite *Saved* tab |
 
 ## Team
 
-| Member | Role |
+| Member | GitHub |
 |---|---|
-| Arsen | _role_ |
-| Eliane | _role_ |
-| Joseph Naous | _role_ |
+| Arsen Eliane | [@arseneliane](https://github.com/arseneliane) |
+| Joseph Naous | [@JosephN-Big-O-Of](https://github.com/JosephN-Big-O-Of) |
 
 ## License
 
